@@ -137,7 +137,7 @@ class SchoolService:
         Returns:
             School response schema or None
         """
-        school = await self.repository.find_by_slug(slug)
+        school = await self.repository.get_by_slug(slug)
         if not school:
             return None
 

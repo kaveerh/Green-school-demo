@@ -28,21 +28,26 @@ class BaseRepository(Generic[ModelType]):
         self.model = model
         self.session = session
 
-    async def create(self, data: Dict[str, Any], created_by_id: Optional[uuid.UUID] = None) -> ModelType:
+    async def create(self, data: Dict[str, Any] | ModelType, created_by_id: Optional[uuid.UUID] = None) -> ModelType:
         """
         Create a new record
 
         Args:
-            data: Dictionary of field values
+            data: Dictionary of field values or Model instance
             created_by_id: UUID of user creating the record
 
         Returns:
             Created model instance
         """
-        if created_by_id:
-            data['created_by'] = created_by_id
+        if isinstance(data, self.model):
+            instance = data
+            if created_by_id:
+                instance.created_by = created_by_id
+        else:
+            if created_by_id:
+                data['created_by'] = created_by_id
+            instance = self.model(**data)
 
-        instance = self.model(**data)
         self.session.add(instance)
         await self.session.flush()
         await self.session.refresh(instance)
