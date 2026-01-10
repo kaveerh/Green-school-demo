@@ -23,7 +23,7 @@ class SchoolRepository(BaseRepository[School]):
         """
         super().__init__(School, session)
 
-    async def find_by_slug(self, slug: str) -> Optional[School]:
+    async def get_by_slug(self, slug: str) -> Optional[School]:
         """
         Find a school by slug
 
@@ -39,6 +39,18 @@ class SchoolRepository(BaseRepository[School]):
         )
         result = await self.session.execute(query)
         return result.scalar_one_or_none()
+
+    async def count(self) -> int:
+        """
+        Count total schools
+
+        Returns:
+            Total count
+        """
+        from sqlalchemy import func
+        query = select(func.count()).select_from(School).where(School.deleted_at.is_(None))
+        result = await self.session.execute(query)
+        return result.scalar()
 
     async def find_by_name(self, name: str) -> Optional[School]:
         """

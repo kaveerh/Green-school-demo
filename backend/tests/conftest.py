@@ -15,7 +15,7 @@ import os
 # Test database URL - use PostgreSQL for compatibility with all types
 TEST_DATABASE_URL = os.getenv(
     "TEST_DATABASE_URL",
-    "postgresql+asyncpg://postgres:postgres@database:5432/greenschool_test"
+    "postgresql+asyncpg://postgres:postgres@localhost:5432/greenschool_test"
 )
 
 
@@ -44,16 +44,19 @@ async def test_engine():
 
     # Drop all tables - handle circular dependencies
     async with engine.begin() as conn:
-        def drop_all_with_cascade(connection):
-            """Drop all tables with cascade to handle circular dependencies"""
-            from sqlalchemy import text
-            # Drop all tables with cascade
-            connection.execute(text("DROP SCHEMA public CASCADE"))
-            connection.execute(text("CREATE SCHEMA public"))
-            connection.execute(text("GRANT ALL ON SCHEMA public TO postgres"))
-            connection.execute(text("GRANT ALL ON SCHEMA public TO public"))
+        if "postgresql" in str(engine.url):
+            def drop_all_with_cascade(connection):
+                """Drop all tables with cascade to handle circular dependencies"""
+                from sqlalchemy import text
+                # Drop all tables with cascade
+                connection.execute(text("DROP SCHEMA public CASCADE"))
+                connection.execute(text("CREATE SCHEMA public"))
+                connection.execute(text("GRANT ALL ON SCHEMA public TO postgres"))
+                connection.execute(text("GRANT ALL ON SCHEMA public TO public"))
 
-        await conn.run_sync(drop_all_with_cascade)
+            await conn.run_sync(drop_all_with_cascade)
+        else:
+            await conn.run_sync(Base.metadata.drop_all)
 
     await engine.dispose()
 
@@ -74,7 +77,7 @@ async def test_session(test_engine):
 
         # Delete all lesson data to prevent test pollution
         from sqlalchemy import text
-        await session.execute(text("DELETE FROM lessons"))
+        # await session.execute(text("DELETE FROM lessons"))
         await session.commit()
 
 
