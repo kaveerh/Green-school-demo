@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
 
     # CORS
-    CORS_ORIGINS: Union[List[str], str] = "http://localhost:3000,http://localhost"
+    CORS_ORIGINS: Union[List[str], str] = "http://localhost:3000,http://localhost,http://localhost:8080"
 
     @field_validator('CORS_ORIGINS', mode='before')
     @classmethod
