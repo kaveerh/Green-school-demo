@@ -32,7 +32,6 @@ services:
       KEYCLOAK_URL: http://keycloak:8080
       KEYCLOAK_REALM: green-school-id
       KEYCLOAK_CLIENT_ID: green-school-id
-      JWT_SECRET_KEY: your-secret-key-change-in-production
       CORS_ORIGINS: http://localhost:3000,http://localhost:3000/*,http://localhost
       ENVIRONMENT: development
     ports:
