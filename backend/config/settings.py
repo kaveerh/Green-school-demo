@@ -25,8 +25,17 @@ class Settings(BaseSettings):
     KEYCLOAK_CLIENT_ID: str = "green-school-id"
 
     # Security
-    JWT_SECRET_KEY: str = "your-secret-key-change-in-production"
+    JWT_SECRET_KEY: str = os.getenv("JWT_SECRET_KEY", "your-secret-key-change-in-production")
     JWT_ALGORITHM: str = "HS256"
+
+    @field_validator('JWT_SECRET_KEY')
+    @classmethod
+    def check_jwt_secret_key(cls, v: str, info) -> str:
+        # In production, the default insecure key should not be used.
+        env = os.getenv("ENVIRONMENT", "development")
+        if env == "production" and v == "your-secret-key-change-in-production":
+            raise ValueError("JWT_SECRET_KEY must be configured securely in production.")
+        return v
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
 
     # CORS

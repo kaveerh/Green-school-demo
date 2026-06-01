@@ -1,0 +1,4 @@
+## 2024-05-28 - Hardcoded JWT Secret Key in Configuration
+**Vulnerability:** A hardcoded `JWT_SECRET_KEY` was found in `backend/config/settings.py` (`"your-secret-key-change-in-production"`). If this default value is accidentally used in production, attackers could forge their own valid JWT tokens, allowing full authentication bypass and privilege escalation.
+**Learning:** Hardcoding a secret or making it randomly generated per process start (e.g. `secrets.token_urlsafe(32)`) breaks multi-worker deployments. Generating secrets at load time will cause each process to mint and evaluate JWTs differently, breaking authentication if it relies on symmetric keys across instances.
+**Prevention:** Rather than generating dynamic secrets, you should validate explicitly at startup whether the environment is safe to run. In production, default secrets should raise immediate validation errors during configuration loading instead of silently failing or regenerating randomly.
