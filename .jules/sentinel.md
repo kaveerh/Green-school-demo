@@ -1,0 +1,4 @@
+## 2025-10-13 - [Hardcoded JWT Secret in Pydantic Settings]
+**Vulnerability:** A hardcoded default value for `JWT_SECRET_KEY` was found in `backend/config/settings.py`. This is a critical security vulnerability as it allows anyone with access to the source code to forge valid JWT tokens if the environment variable is not explicitly set in production.
+**Learning:** Pydantic settings will fall back to default values defined in the class if they are not provided in the environment. While convenient for development, default values for sensitive credentials must never be included in the source code.
+**Prevention:** Always declare sensitive fields (like API keys, passwords, and secrets) without default values (e.g., `JWT_SECRET_KEY: str` instead of `JWT_SECRET_KEY: str = "default"`). This forces Pydantic to raise a `ValidationError` at startup if the required secret is not provided via environment variables or a `.env` file, ensuring the application fails securely.
