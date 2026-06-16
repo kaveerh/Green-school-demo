@@ -53,19 +53,26 @@ async def get_current_user(
     # For now, return a mock admin user for testing
 
     if not credentials:
-        # For testing purposes, return a default admin user
-        # In production, this should raise an authentication error
-        return CurrentUser(
-            id=uuid.UUID("ea2ad94a-b077-48c2-ae25-6e3e8dc54499"),  # Admin user from seed data
-            email="admin@greenschool.edu",
-            persona="administrator",
-            school_id=uuid.UUID("60da2256-81fc-4ca5-bf6b-467b8d371c61")
+        from config.settings import settings
+        if settings.ENVIRONMENT == "test":
+            # For testing purposes, return a default admin user
+            return CurrentUser(
+                id=uuid.UUID("ea2ad94a-b077-48c2-ae25-6e3e8dc54499"),  # Admin user from seed data
+                email="admin@greenschool.edu",
+                persona="administrator",
+                school_id=uuid.UUID("60da2256-81fc-4ca5-bf6b-467b8d371c61")
+            )
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated",
+            headers={"WWW-Authenticate": "Bearer"},
         )
 
     # In production, validate token here
     # token = credentials.credentials
     # Decode JWT, validate signature, extract user claims
 
+    # Fallback for now to not break endpoints completely, but requiring the token
     return CurrentUser(
         id=uuid.UUID("ea2ad94a-b077-48c2-ae25-6e3e8dc54499"),
         email="admin@greenschool.edu",
