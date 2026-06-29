@@ -6,6 +6,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from typing import Optional
 import uuid
+from config.settings import settings
 
 
 # HTTP Bearer token scheme
@@ -50,27 +51,41 @@ async def get_current_user(
         HTTPException: If authentication fails
     """
     # TODO: Implement actual JWT token validation with Keycloak
-    # For now, return a mock admin user for testing
+    # For now, return a mock admin user for testing and local development
 
     if not credentials:
-        # For testing purposes, return a default admin user
+        if settings.ENVIRONMENT in ["test", "development"]:
+            # For testing purposes, return a default admin user
+            return CurrentUser(
+                id=uuid.UUID("ea2ad94a-b077-48c2-ae25-6e3e8dc54499"),  # Admin user from seed data
+                email="admin@greenschool.edu",
+                persona="administrator",
+                school_id=uuid.UUID("60da2256-81fc-4ca5-bf6b-467b8d371c61")
+            )
+
         # In production, this should raise an authentication error
-        return CurrentUser(
-            id=uuid.UUID("ea2ad94a-b077-48c2-ae25-6e3e8dc54499"),  # Admin user from seed data
-            email="admin@greenschool.edu",
-            persona="administrator",
-            school_id=uuid.UUID("60da2256-81fc-4ca5-bf6b-467b8d371c61")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Could not validate credentials",
+            headers={"WWW-Authenticate": "Bearer"},
         )
 
     # In production, validate token here
     # token = credentials.credentials
     # Decode JWT, validate signature, extract user claims
 
-    return CurrentUser(
-        id=uuid.UUID("ea2ad94a-b077-48c2-ae25-6e3e8dc54499"),
-        email="admin@greenschool.edu",
-        persona="administrator",
-        school_id=uuid.UUID("60da2256-81fc-4ca5-bf6b-467b8d371c61")
+    if settings.ENVIRONMENT in ["test", "development"]:
+        return CurrentUser(
+            id=uuid.UUID("ea2ad94a-b077-48c2-ae25-6e3e8dc54499"),
+            email="admin@greenschool.edu",
+            persona="administrator",
+            school_id=uuid.UUID("60da2256-81fc-4ca5-bf6b-467b8d371c61")
+        )
+
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Could not validate credentials",
+        headers={"WWW-Authenticate": "Bearer"},
     )
 
 
