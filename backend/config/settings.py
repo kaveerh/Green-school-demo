@@ -29,6 +29,15 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
 
+    @field_validator('JWT_SECRET_KEY')
+    @classmethod
+    def check_jwt_secret_key(cls, v, info):
+        # We need to access values inside info.data to get ENVIRONMENT
+        env = info.data.get('ENVIRONMENT', 'development')
+        if env == "production" and v == "your-secret-key-change-in-production":
+            raise ValueError("JWT_SECRET_KEY must be changed from default in production environment")
+        return v
+
     # CORS
     CORS_ORIGINS: Union[List[str], str] = "http://localhost:3000,http://localhost"
 
