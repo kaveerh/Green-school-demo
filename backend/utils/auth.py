@@ -6,6 +6,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from typing import Optional
 import uuid
+from config.settings import settings
 
 
 # HTTP Bearer token scheme
@@ -53,8 +54,14 @@ async def get_current_user(
     # For now, return a mock admin user for testing
 
     if not credentials:
+        if settings.ENVIRONMENT == "production":
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Not authenticated",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+
         # For testing purposes, return a default admin user
-        # In production, this should raise an authentication error
         return CurrentUser(
             id=uuid.UUID("ea2ad94a-b077-48c2-ae25-6e3e8dc54499"),  # Admin user from seed data
             email="admin@greenschool.edu",
@@ -65,6 +72,12 @@ async def get_current_user(
     # In production, validate token here
     # token = credentials.credentials
     # Decode JWT, validate signature, extract user claims
+
+    if settings.ENVIRONMENT == "production":
+        raise HTTPException(
+            status_code=status.HTTP_501_NOT_IMPLEMENTED,
+            detail="JWT validation not fully implemented yet"
+        )
 
     return CurrentUser(
         id=uuid.UUID("ea2ad94a-b077-48c2-ae25-6e3e8dc54499"),
