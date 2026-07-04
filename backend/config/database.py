@@ -10,14 +10,22 @@ from config.settings import settings
 # Convert postgres:// to postgresql+asyncpg://
 DATABASE_URL = settings.DATABASE_URL.replace("postgresql://", "postgresql+asyncpg://")
 
+# Create engine arguments
+engine_args = {
+    "echo": settings.ENVIRONMENT == "development",
+    "pool_pre_ping": True,
+}
+
+if settings.ENVIRONMENT == "test":
+    engine_args["poolclass"] = NullPool
+else:
+    engine_args["pool_size"] = 10
+    engine_args["max_overflow"] = 20
+
 # Create async engine
 engine = create_async_engine(
     DATABASE_URL,
-    echo=settings.ENVIRONMENT == "development",
-    poolclass=NullPool if settings.ENVIRONMENT == "test" else None,
-    pool_pre_ping=True,
-    pool_size=10,
-    max_overflow=20,
+    **engine_args
 )
 
 # Create async session factory
