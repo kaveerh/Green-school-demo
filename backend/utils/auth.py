@@ -6,6 +6,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from typing import Optional
 import uuid
+from config.settings import settings
 
 
 # HTTP Bearer token scheme
@@ -53,16 +54,30 @@ async def get_current_user(
     # For now, return a mock admin user for testing
 
     if not credentials:
-        # For testing purposes, return a default admin user
-        # In production, this should raise an authentication error
-        return CurrentUser(
-            id=uuid.UUID("ea2ad94a-b077-48c2-ae25-6e3e8dc54499"),  # Admin user from seed data
-            email="admin@greenschool.edu",
-            persona="administrator",
-            school_id=uuid.UUID("60da2256-81fc-4ca5-bf6b-467b8d371c61")
+        if settings.ENVIRONMENT in ("development", "test"):
+            # For testing purposes, return a default admin user
+            return CurrentUser(
+                id=uuid.UUID("ea2ad94a-b077-48c2-ae25-6e3e8dc54499"),
+                email="admin@greenschool.edu",
+                persona="administrator",
+                school_id=uuid.UUID("60da2256-81fc-4ca5-bf6b-467b8d371c61")
+            )
+
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated",
+            headers={"WWW-Authenticate": "Bearer"},
         )
 
-    # In production, validate token here
+    if settings.ENVIRONMENT not in ("development", "test"):
+        # TODO: Implement actual JWT token validation with Keycloak
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Auth not implemented for production",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    # In dev/test, fallback to mock if credentials exist
     # token = credentials.credentials
     # Decode JWT, validate signature, extract user claims
 
