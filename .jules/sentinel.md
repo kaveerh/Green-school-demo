@@ -1,0 +1,4 @@
+## 2024-07-06 - Prevent Default JWT Secret Key in Production
+**Vulnerability:** The `JWT_SECRET_KEY` in `backend/config/settings.py` was hardcoded to a default value (`"your-secret-key-change-in-production"`), which could lead to compromised authentication tokens if accidentally deployed to production without an override.
+**Learning:** Pydantic settings are an excellent place to enforce configuration validation. Utilizing `@field_validator` with `ValidationInfo` allows cross-field validation, preventing insecure application startup if sensitive values (like secrets) aren't updated for production environments.
+**Prevention:** Always validate that sensitive credentials are not equal to their defaults when starting up in a production environment. Use Pydantic field validators to enforce environment-specific constraints directly in the configuration class.
