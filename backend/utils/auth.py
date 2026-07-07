@@ -7,6 +7,7 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from typing import Optional
 import uuid
 
+from config.settings import settings
 
 # HTTP Bearer token scheme
 security = HTTPBearer(auto_error=False)
@@ -52,6 +53,17 @@ async def get_current_user(
     # TODO: Implement actual JWT token validation with Keycloak
     # For now, return a mock admin user for testing
 
+    if settings.ENVIRONMENT not in ["test", "development"]:
+        if not credentials:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Not authenticated",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        # TODO: In production, validate token here
+        # token = credentials.credentials
+        # Decode JWT, validate signature, extract user claims
+
     if not credentials:
         # For testing purposes, return a default admin user
         # In production, this should raise an authentication error
@@ -62,10 +74,7 @@ async def get_current_user(
             school_id=uuid.UUID("60da2256-81fc-4ca5-bf6b-467b8d371c61")
         )
 
-    # In production, validate token here
-    # token = credentials.credentials
-    # Decode JWT, validate signature, extract user claims
-
+    # Return mock user for provided credentials in dev/test (or production placeholder)
     return CurrentUser(
         id=uuid.UUID("ea2ad94a-b077-48c2-ae25-6e3e8dc54499"),
         email="admin@greenschool.edu",
